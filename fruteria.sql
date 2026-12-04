@@ -4,7 +4,7 @@ USE fruteria;
 
 CREATE TABLE seguro (
     codigo INTEGER NOT NULL,
-    precio DECIMAL NOT NULL,
+    precio DECIMAL(10,2) NOT NULL,
     entidad VARCHAR(100) NOT NULL,
     PRIMARY KEY (codigo)
 );
@@ -129,7 +129,7 @@ CREATE TABLE fruta_proveedor (
 
 CREATE TABLE empleado (
     id_empleado INTEGER NOT NULL AUTO_INCREMENT,
-    sueldo DECIMAL NOT NULL,
+    sueldo DECIMAL(10,2) NOT NULL,
     puesto VARCHAR(100) NOT NULL,
     nombre VARCHAR(100) NOT NULL,
     id_fruteria INTEGER NOT NULL,
