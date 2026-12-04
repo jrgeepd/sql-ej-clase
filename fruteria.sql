@@ -64,15 +64,20 @@ CREATE TABLE factura (
 
 CREATE TABLE fruta_factura (
     codigo INTEGER NOT NULL,
+    id_fruteria INTEGER NOT NULL,
     cantidad INTEGER NOT NULL,
     referencia INTEGER NOT NULL,
-    PRIMARY KEY (codigo, referencia),
+    PRIMARY KEY (codigo, referencia, id_fruteria),
     FOREIGN KEY (referencia)
         REFERENCES fruta (referencia)
         ON UPDATE CASCADE
         ON DELETE CASCADE,
     FOREIGN KEY (codigo)
         REFERENCES factura (codigo)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    FOREIGN KEY (id_fruteria)
+        REFERENCES fruteria (id_fruteria)
         ON UPDATE CASCADE
         ON DELETE CASCADE
 );
