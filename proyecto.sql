@@ -1,0 +1,155 @@
+CREATE DATABASE concesionario;
+
+USE concesionario;
+
+CREATE TABLE cliente (
+    dni VARCHAR(100) NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    apellidos VARCHAR(100) NOT NULL,
+    f_nacimiento DATE NOT NULL,
+    calle VARCHAR(100) NOT NULL,
+    numero INTEGER NOT NULL,
+    ciudad VARCHAR(100) NOT NULL,
+    cp INTEGER NOT NULL,
+    PRIMARY KEY (dni)
+);
+
+CREATE TABLE empleado (
+    dni VARCHAR(100) NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    salario DECIMAL(10,2) NOT NULL,
+    dni_supervisor VARCHAR(100) NULL,
+    PRIMARY KEY (dni),
+    FOREIGN KEY (dni_supervisor)
+        REFERENCES empleado (dni)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE extra (
+    id_extra INTEGER NOT NULL AUTO_INCREMENT,
+    precio DECIMAL(10,2) NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    descripcion VARCHAR(100) NOT NULL,
+    PRIMARY KEY (id_extra)
+);
+
+CREATE TABLE fabricante (
+    id_fabricante INTEGER NOT NULL AUTO_INCREMENT,
+    telefono VARCHAR(100) NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    pais VARCHAR(100) NOT NULL,
+    PRIMARY KEY (id_fabricante)
+);
+
+CREATE TABLE vehiculo (
+    bastidor INTEGER NOT NULL AUTO_INCREMENT,
+    modelo VARCHAR(100) NOT NULL,
+    precio DECIMAL(10,2) NOT NULL,
+    matricula VARCHAR(100) NOT NULL,
+    id_fabricante INTEGER NOT NULL,
+    PRIMARY KEY (bastidor),
+    FOREIGN KEY (id_fabricante)
+        REFERENCES fabricante (id_fabricante)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE venta (
+    id_venta INTEGER NOT NULL AUTO_INCREMENT,
+    hora TIME NOT NULL,
+    fecha DATE NOT NULL,
+    importe DECIMAL(10,2) NOT NULL,
+    dni_empleado VARCHAR(100) NOT NULL,
+    dni_cliente VARCHAR(100) NOT NULL,
+    bastidor INTEGER NOT NULL,
+    PRIMARY KEY (id_venta),
+    FOREIGN KEY (dni_empleado)
+        REFERENCES empleado (dni)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    FOREIGN KEY (dni_cliente)
+        REFERENCES cliente (dni)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    FOREIGN KEY (bastidor)
+        REFERENCES vehiculo (bastidor)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE detalle_venta (
+    n_linea INTEGER NOT NULL,
+    id_venta INTEGER NOT NULL,
+    cantidad INTEGER NOT NULL,
+    precio_unitario DECIMAL(10,2) NOT NULL,
+    id_extra INTEGER NOT NULL,
+    PRIMARY KEY (n_linea, id_venta),
+    FOREIGN KEY (id_venta)
+        REFERENCES venta (id_venta)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    FOREIGN KEY (id_extra)
+        REFERENCES extra (id_extra)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE extra_vehiculo (
+    id_extra INTEGER NOT NULL,
+    bastidor INTEGER NOT NULL,
+    precio_extra DECIMAL(10,2) NOT NULL,
+    PRIMARY KEY (id_extra, bastidor),
+    FOREIGN KEY (id_extra)
+        REFERENCES extra (id_extra)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    FOREIGN KEY (bastidor)
+        REFERENCES vehiculo (bastidor)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE factura (
+    id_factura INTEGER NOT NULL AUTO_INCREMENT,
+    f_emision DATE NOT NULL,
+    empresa VARCHAR(100) NOT NULL,
+    iva DECIMAL(10,2) NOT NULL,
+    id_venta INTEGER NOT NULL,
+    PRIMARY KEY (id_factura),
+    FOREIGN KEY (id_venta)
+        REFERENCES venta (id_venta)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE nuevo (
+    bastidor INTEGER NOT NULL,
+    garantia_meses INTEGER NOT NULL,
+    PRIMARY KEY (bastidor),
+    FOREIGN KEY (bastidor)
+        REFERENCES vehiculo (bastidor)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE segunda_mano (
+    bastidor INTEGER NOT NULL,
+    kilometros INTEGER NOT NULL,
+    f_primera_matriculacion DATE NOT NULL,
+    PRIMARY KEY (bastidor),
+    FOREIGN KEY (bastidor)
+        REFERENCES vehiculo (bastidor)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE telefonos (
+    telefono VARCHAR(100) NOT NULL,
+    dni VARCHAR(100) NOT NULL,
+    PRIMARY KEY (telefono, dni),
+    FOREIGN KEY (dni)
+        REFERENCES cliente (dni)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
