@@ -72,12 +72,8 @@ CREATE TABLE fruta_factura (
         REFERENCES fruta (referencia)
         ON UPDATE CASCADE
         ON DELETE CASCADE,
-    FOREIGN KEY (codigo)
-        REFERENCES factura (codigo)
-        ON UPDATE CASCADE
-        ON DELETE CASCADE,
-    FOREIGN KEY (id_fruteria)
-        REFERENCES fruteria (id_fruteria)
+    FOREIGN KEY (codigo, id_fruteria)
+        REFERENCES factura (codigo, id_fruteria)
         ON UPDATE CASCADE
         ON DELETE CASCADE
 );
