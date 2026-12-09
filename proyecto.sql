@@ -23,7 +23,7 @@ CREATE TABLE empleado (
     FOREIGN KEY (dni_supervisor)
         REFERENCES empleado (dni)
         ON UPDATE CASCADE
-        ON DELETE CASCADE
+        ON DELETE SET NULL
 );
 
 CREATE TABLE extra (
@@ -43,10 +43,10 @@ CREATE TABLE fabricante (
 );
 
 CREATE TABLE vehiculo (
-    bastidor INTEGER NOT NULL AUTO_INCREMENT,
+    bastidor VARCHAR(100) NOT NULL,
     modelo VARCHAR(100) NOT NULL,
     precio DECIMAL(10,2) NOT NULL,
-    matricula VARCHAR(100) NOT NULL,
+    matricula VARCHAR(100) NULL,
     id_fabricante INTEGER NOT NULL,
     PRIMARY KEY (bastidor),
     FOREIGN KEY (id_fabricante)
@@ -62,7 +62,7 @@ CREATE TABLE venta (
     importe DECIMAL(10,2) NOT NULL,
     dni_empleado VARCHAR(100) NOT NULL,
     dni_cliente VARCHAR(100) NOT NULL,
-    bastidor INTEGER NOT NULL,
+    bastidor VARCHAR(100) NOT NULL,
     PRIMARY KEY (id_venta),
     FOREIGN KEY (dni_empleado)
         REFERENCES empleado (dni)
@@ -97,7 +97,7 @@ CREATE TABLE detalle_venta (
 
 CREATE TABLE extra_vehiculo (
     id_extra INTEGER NOT NULL,
-    bastidor INTEGER NOT NULL,
+    bastidor VARCHAR(100) NOT NULL,
     precio_extra DECIMAL(10,2) NOT NULL,
     PRIMARY KEY (id_extra, bastidor),
     FOREIGN KEY (id_extra)
@@ -113,9 +113,9 @@ CREATE TABLE extra_vehiculo (
 CREATE TABLE factura (
     id_factura INTEGER NOT NULL AUTO_INCREMENT,
     f_emision DATE NOT NULL,
-    empresa VARCHAR(100) NOT NULL,
+    empresa VARCHAR(100) NULL,
     iva DECIMAL(10,2) NOT NULL,
-    id_venta INTEGER NOT NULL,
+    id_venta INTEGER NOT NULL UNIQUE,
     PRIMARY KEY (id_factura),
     FOREIGN KEY (id_venta)
         REFERENCES venta (id_venta)
@@ -124,7 +124,7 @@ CREATE TABLE factura (
 );
 
 CREATE TABLE nuevo (
-    bastidor INTEGER NOT NULL,
+    bastidor VARCHAR(100) NOT NULL,
     garantia_meses INTEGER NOT NULL,
     PRIMARY KEY (bastidor),
     FOREIGN KEY (bastidor)
@@ -134,7 +134,7 @@ CREATE TABLE nuevo (
 );
 
 CREATE TABLE segunda_mano (
-    bastidor INTEGER NOT NULL,
+    bastidor VARCHAR(100) NOT NULL,
     kilometros INTEGER NOT NULL,
     f_primera_matriculacion DATE NOT NULL,
     PRIMARY KEY (bastidor),
