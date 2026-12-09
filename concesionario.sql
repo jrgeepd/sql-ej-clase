@@ -1,5 +1,5 @@
+DROP DATABASE IF EXISTS concesionario;
 CREATE DATABASE concesionario;
-
 USE concesionario;
 
 CREATE TABLE cliente (
@@ -23,7 +23,8 @@ CREATE TABLE empleado (
     FOREIGN KEY (dni_supervisor)
         REFERENCES empleado (dni)
         ON UPDATE CASCADE
-        ON DELETE SET NULL
+        ON DELETE SET NULL,
+    CONSTRAINT chk_salario CHECK (salario >= 0)
 );
 
 CREATE TABLE extra (
@@ -31,7 +32,8 @@ CREATE TABLE extra (
     precio DECIMAL(10,2) NOT NULL,
     nombre VARCHAR(100) NOT NULL,
     descripcion VARCHAR(100) NOT NULL,
-    PRIMARY KEY (id_extra)
+    PRIMARY KEY (id_extra),
+    CONSTRAINT chk_precio_extra CHECK (precio >= 0)
 );
 
 CREATE TABLE fabricante (
@@ -52,7 +54,8 @@ CREATE TABLE vehiculo (
     FOREIGN KEY (id_fabricante)
         REFERENCES fabricante (id_fabricante)
         ON UPDATE CASCADE
-        ON DELETE CASCADE
+        ON DELETE CASCADE,
+    CONSTRAINT chk_precio_vehiculo CHECK (precio >= 0)
 );
 
 CREATE TABLE venta (
@@ -75,7 +78,8 @@ CREATE TABLE venta (
     FOREIGN KEY (bastidor)
         REFERENCES vehiculo (bastidor)
         ON UPDATE CASCADE
-        ON DELETE CASCADE
+        ON DELETE CASCADE,
+    CONSTRAINT chk_importe CHECK (importe >= 0)
 );
 
 CREATE TABLE detalle_venta (
@@ -92,7 +96,9 @@ CREATE TABLE detalle_venta (
     FOREIGN KEY (id_extra)
         REFERENCES extra (id_extra)
         ON UPDATE CASCADE
-        ON DELETE CASCADE
+        ON DELETE CASCADE,
+    CONSTRAINT chk_cantidad CHECK (cantidad > 0),
+    CONSTRAINT chk_precio_unitario CHECK (precio_unitario >= 0)
 );
 
 CREATE TABLE extra_vehiculo (
@@ -107,7 +113,8 @@ CREATE TABLE extra_vehiculo (
     FOREIGN KEY (bastidor)
         REFERENCES vehiculo (bastidor)
         ON UPDATE CASCADE
-        ON DELETE CASCADE
+        ON DELETE CASCADE,
+    CONSTRAINT chk_precio_extra_vehiculo CHECK (precio_extra >= 0)
 );
 
 CREATE TABLE factura (
@@ -120,7 +127,8 @@ CREATE TABLE factura (
     FOREIGN KEY (id_venta)
         REFERENCES venta (id_venta)
         ON UPDATE CASCADE
-        ON DELETE CASCADE
+        ON DELETE CASCADE,
+    CONSTRAINT chk_iva CHECK (iva >= 0)
 );
 
 CREATE TABLE nuevo (
@@ -130,7 +138,8 @@ CREATE TABLE nuevo (
     FOREIGN KEY (bastidor)
         REFERENCES vehiculo (bastidor)
         ON UPDATE CASCADE
-        ON DELETE CASCADE
+        ON DELETE CASCADE,
+    CONSTRAINT chk_garantia CHECK (garantia_meses >= 0)
 );
 
 CREATE TABLE segunda_mano (
@@ -141,7 +150,8 @@ CREATE TABLE segunda_mano (
     FOREIGN KEY (bastidor)
         REFERENCES vehiculo (bastidor)
         ON UPDATE CASCADE
-        ON DELETE CASCADE
+        ON DELETE CASCADE,
+    CONSTRAINT chk_kilometros CHECK (kilometros >= 0)
 );
 
 CREATE TABLE telefonos (
@@ -153,3 +163,14 @@ CREATE TABLE telefonos (
         ON UPDATE CASCADE
         ON DELETE CASCADE
 );
+
+DROP USER IF EXISTS 'usuario_remoto'@'%';
+DROP USER IF EXISTS 'administrador'@'localhost';
+
+CREATE USER 'usuario_remoto'@'%'
+IDENTIFIED BY 'Remoto123';
+GRANT SELECT ON concesionario.* TO 'usuario_remoto'@'%';
+
+CREATE USER 'administrador'@'localhost'
+IDENTIFIED BY 'Admin123';
+GRANT ALL PRIVILEGES ON concesionario.* TO 'administrador'@'localhost';
